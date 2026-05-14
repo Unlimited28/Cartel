@@ -101,17 +101,17 @@ const PlayerSearch: React.FC<PlayerSearchProps> = ({ apiKey, myStats }) => {
     if (isNaN(id)) return;
 
     setIsScanning(true);
-    const data = await fetchUser(apiKey, ['basic', 'battle_stats'], id);
-    if (data?.basic) {
+    const data = await fetchUser(apiKey, ['basic', 'battlestats'], id);
+    if (data && data.userId) {
       const newDb = [...db];
       const existing = newDb.find(p => p.userId === id);
       const record: PlayerRecord = {
         userId: id,
-        name: data.basic.name,
+        name: data.name,
         lastSeen: Date.now(),
-        battleStats: data.battle_stats,
-        winProbability: myStats && data.battle_stats ? calculateWinPct(myStats, data.battle_stats) : undefined,
-        statsLastFetched: data.battle_stats ? Date.now() : undefined
+        battleStats: data,
+        winProbability: myStats ? calculateWinPct(myStats, data) : undefined,
+        statsLastFetched: Date.now()
       };
 
       if (existing) {
@@ -128,15 +128,15 @@ const PlayerSearch: React.FC<PlayerSearchProps> = ({ apiKey, myStats }) => {
   };
 
   const fetchPlayerStats = async (userId: number) => {
-    const data = await fetchUser(apiKey, ['basic', 'battle_stats'], userId);
-    if (data?.battle_stats && data?.basic) {
+    const data = await fetchUser(apiKey, ['basic', 'battlestats'], userId);
+    if (data && data.userId) {
       const newDb = db.map(p => {
         if (p.userId === userId) {
           return {
             ...p,
-            name: data.basic!.name,
-            battleStats: data.battle_stats,
-            winProbability: myStats ? calculateWinPct(myStats, data.battle_stats!) : undefined,
+            name: data.name,
+            battleStats: data,
+            winProbability: myStats ? calculateWinPct(myStats, data) : undefined,
             statsLastFetched: Date.now()
           };
         }
@@ -156,16 +156,16 @@ const PlayerSearch: React.FC<PlayerSearchProps> = ({ apiKey, myStats }) => {
     for (let i = 0; i < playersToFetch.length; i++) {
       setScanProgress({ current: i + 1, total: playersToFetch.length });
       const p = playersToFetch[i];
-      const data = await fetchUser(apiKey, ['basic', 'battle_stats'], p.userId);
+      const data = await fetchUser(apiKey, ['basic', 'battlestats'], p.userId);
 
-      if (data?.battle_stats && data?.basic) {
+      if (data && data.userId) {
         currentDb = currentDb.map(item => {
           if (item.userId === p.userId) {
             return {
               ...item,
-              name: data.basic!.name,
-              battleStats: data.battle_stats,
-              winProbability: myStats ? calculateWinPct(myStats, data.battle_stats!) : undefined,
+              name: data.name,
+              battleStats: data,
+              winProbability: myStats ? calculateWinPct(myStats, data) : undefined,
               statsLastFetched: Date.now()
             };
           }

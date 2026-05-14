@@ -17,7 +17,10 @@ const BattleStatsTab: React.FC<BattleStatsProps> = ({ stats }) => {
     { label: 'DEFENCE', value: stats.defence, color: '#4444ff' },
     { label: 'AGILITY', value: stats.agility, color: '#44ff44' },
     { label: 'ACCURACY', value: stats.accuracy, color: theme.gold },
+    { label: 'INTELLIGENCE', value: (stats as any).intelligence || 0, color: '#aa44ff' },
   ];
+
+  const totalPower = stats.strength + stats.defence + stats.agility + stats.accuracy;
 
   return (
     <div style={{ maxWidth: '800px', margin: '60px auto 0' }}>
@@ -40,7 +43,7 @@ const BattleStatsTab: React.FC<BattleStatsProps> = ({ stats }) => {
 
       <div style={{ marginTop: '30px', backgroundColor: theme.panel, padding: '20px', border: `1px solid ${theme.border}` }}>
         <div style={{ color: theme.muted, fontSize: '0.8rem' }}>TOTAL BATTLE POWER</div>
-        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: theme.gold }}>{total.toLocaleString()}</div>
+        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: theme.gold }}>{totalPower.toLocaleString()}</div>
       </div>
     </div>
   );

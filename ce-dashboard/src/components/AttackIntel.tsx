@@ -50,16 +50,16 @@ const AttackIntel: React.FC<AttackIntelProps> = ({ myStats, apiKey }) => {
   const analyze = async (id: string) => {
     if (!id || !myStats) return;
     setLoading(true);
-    const data = await fetchUser(apiKey, ['basic', 'battle_stats'], parseInt(id));
-    if (data?.battle_stats && data?.basic) {
-      const pct = calculateWinPct(myStats, data.battle_stats);
-      setTargetStats(data.battle_stats);
-      setTargetName(data.basic.name);
+    const data = await fetchUser(apiKey, ['basic', 'battlestats'], parseInt(id));
+    if (data && data.userId) {
+      const pct = calculateWinPct(myStats, data);
+      setTargetStats(data);
+      setTargetName(data.name);
 
       const newRecord: TargetRecord = {
-        id: data.basic.userId,
-        name: data.basic.name,
-        stats: data.battle_stats,
+        id: data.userId,
+        name: data.name,
+        stats: data,
         winPct: pct,
         timestamp: Date.now()
       };

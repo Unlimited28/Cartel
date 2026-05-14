@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { theme } from './theme';
-import { fetchUser } from './api/cartelApi';
-import type { UserBasic, UserStatus, BattleStats, UserCooldowns } from './types/api';
+import { fetchUser, type FullUserData } from './api/cartelApi';
 import Overview from './components/Overview';
 import LockedTab from './components/LockedTab';
 import BattleStatsTab from './components/BattleStats';
@@ -24,24 +23,17 @@ import {
 
 type Tab = 'overview' | 'battle' | 'rep' | 'cooldowns' | 'inventory' | 'intel' | 'search';
 
-interface UserData {
-  basic?: UserBasic;
-  status?: UserStatus;
-  battle_stats?: BattleStats;
-  cooldowns?: UserCooldowns;
-}
-
 const App: React.FC = () => {
   const [apiKey, setApiKey] = useState<string>(localStorage.getItem('ce_api_key') || '');
   const [tempKey, setTempKey] = useState<string>(apiKey);
   const [isConnecting, setIsConnecting] = useState(false);
-  const [userData, setUserData] = useState<UserData | null>(null);
+  const [userData, setUserData] = useState<FullUserData | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
   const [premiumCode, setPremiumCode] = useState('');
   const [error, setError] = useState('');
 
-  const { isPremium, unlock } = usePremium(userData?.basic?.userId ?? null);
+  const { isPremium, unlock } = usePremium(userData?.userId ?? null);
 
   const showError = (msg: string) => {
     setError(msg);
@@ -95,17 +87,17 @@ const App: React.FC = () => {
       case 'overview':
         return <Overview userData={userData} onRefresh={() => connect(apiKey)} />;
       case 'battle':
-        return isPremium ? <BattleStatsTab stats={userData.battle_stats} /> : <LockedTab><BattleStatsTab stats={userData.battle_stats} /></LockedTab>;
+        return isPremium ? <BattleStatsTab stats={userData} /> : <LockedTab><BattleStatsTab stats={userData} /></LockedTab>;
       case 'rep':
-        return isPremium ? <RepTracker basic={userData.basic} /> : <LockedTab><RepTracker basic={userData.basic} /></LockedTab>;
+        return isPremium ? <RepTracker basic={userData} /> : <LockedTab><RepTracker basic={userData} /></LockedTab>;
       case 'cooldowns':
-        return isPremium ? <CooldownTracker cooldowns={userData.cooldowns} apiKey={apiKey} /> : <LockedTab><CooldownTracker cooldowns={userData.cooldowns} apiKey={apiKey} /></LockedTab>;
+        return isPremium ? <CooldownTracker cooldowns={userData} apiKey={apiKey} /> : <LockedTab><CooldownTracker cooldowns={userData} apiKey={apiKey} /></LockedTab>;
       case 'inventory':
         return isPremium ? <Inventory apiKey={apiKey} /> : <LockedTab><Inventory apiKey={apiKey} /></LockedTab>;
       case 'intel':
-        return isPremium ? <AttackIntel myStats={userData.battle_stats} apiKey={apiKey} /> : <LockedTab><AttackIntel myStats={userData.battle_stats} apiKey={apiKey} /></LockedTab>;
+        return isPremium ? <AttackIntel myStats={userData} apiKey={apiKey} /> : <LockedTab><AttackIntel myStats={userData} apiKey={apiKey} /></LockedTab>;
       case 'search':
-        return isPremium ? <PlayerSearch apiKey={apiKey} myStats={userData.battle_stats} /> : <LockedTab><PlayerSearch apiKey={apiKey} myStats={userData.battle_stats} /></LockedTab>;
+        return isPremium ? <PlayerSearch apiKey={apiKey} myStats={userData} /> : <LockedTab><PlayerSearch apiKey={apiKey} myStats={userData} /></LockedTab>;
       default:
         return <Overview userData={userData} onRefresh={() => connect(apiKey)} />;
     }

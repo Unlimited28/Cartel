@@ -1,20 +1,15 @@
 import React from 'react';
 import { theme } from '../theme';
-import type { UserBasic, UserStatus } from '../types/api';
+import type { FullUserData } from '../api/cartelApi';
 import { RefreshCcw, AlertTriangle, TrendingUp } from 'lucide-react';
 
 interface OverviewProps {
-  userData: {
-    basic?: UserBasic;
-    status?: UserStatus;
-  };
+  userData: FullUserData;
   onRefresh: () => void;
 }
 
 const Overview: React.FC<OverviewProps> = ({ userData, onRefresh }) => {
-  const { basic, status } = userData;
-
-  if (!basic || !status) return null;
+  if (!userData) return null;
 
   const getBarColor = (current: number, max: number) => {
     const pct = (current / max) * 100;
@@ -23,13 +18,16 @@ const Overview: React.FC<OverviewProps> = ({ userData, onRefresh }) => {
     return theme.red;
   };
 
-  const nextMilestone = basic.reputation < 40000 ? 40000 : 160000;
-  const repToNext = nextMilestone - basic.reputation;
+  const nextMilestone = userData.reputation < 40000 ? 40000 : 160000;
+  const repToNext = nextMilestone - userData.reputation;
+
+  const inHospital = userData.hospitalRelease > 0;
+  const inJail = userData.jailRelease > 0;
 
   return (
     <div style={{ maxWidth: '800px', margin: '60px auto 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2 style={{ margin: 0, color: theme.gold }}>AGENT OVERVIEW: {basic.name} [ID: {basic.userId}]</h2>
+        <h2 style={{ margin: 0, color: theme.gold }}>AGENT OVERVIEW: {userData.name} [ID: {userData.userId}]</h2>
         <button
           onClick={onRefresh}
           style={{ backgroundColor: 'transparent', border: `1px solid ${theme.accent}`, color: theme.accent, padding: '5px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', fontFamily: theme.font, fontSize: '0.7rem' }}
@@ -39,24 +37,22 @@ const Overview: React.FC<OverviewProps> = ({ userData, onRefresh }) => {
       </div>
 
       {/* Alert Banners */}
-      {(status.inHospital || status.inJail) && (
+      {(inHospital || inJail) && (
         <div style={{ backgroundColor: theme.red, color: '#fff', padding: '15px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '15px', borderRadius: '4px', fontWeight: 'bold', animation: 'pulse 2s infinite' }}>
           <AlertTriangle size={24} />
-          <span>STATUS ALERT: {status.inHospital ? 'YOU ARE CURRENTLY IN HOSPITAL' : 'YOU ARE CURRENTLY IN JAIL'}</span>
+          <span>STATUS ALERT: {inHospital ? 'YOU ARE CURRENTLY IN HOSPITAL' : 'YOU ARE CURRENTLY IN JAIL'}</span>
         </div>
       )}
 
       {/* Main Stats Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
-        <StatCard label="ENERGY" value={`${status.energy} / ${status.maxEnergy}`} current={status.energy} max={status.maxEnergy} color={getBarColor(status.energy, status.maxEnergy)} />
-        <StatCard label="HEALTH" value={`${status.health} / ${status.maxHealth}`} current={status.health} max={status.maxHealth} color={getBarColor(status.health, status.maxHealth)} />
+        <StatCard label="ENERGY" value={`${userData.currentEnergy} / ${userData.maxEnergy}`} current={userData.currentEnergy} max={userData.maxEnergy} color={getBarColor(userData.currentEnergy, userData.maxEnergy)} />
+        <StatCard label="HEALTH" value={`${userData.currentLife} / ${userData.maxLife}`} current={userData.currentLife} max={userData.maxLife} color={getBarColor(userData.currentLife, userData.maxLife)} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '20px', marginTop: '20px' }}>
-        <InfoCard label="LEVEL" value={basic.level} />
-        <InfoCard label="REPUTATION" value={basic.reputation.toLocaleString()} />
-        <InfoCard label="CASH" value={`$${status.money.toLocaleString()}`} color={theme.highlight} />
-        <InfoCard label="POINTS" value={status.points.toLocaleString()} color={theme.gold} />
+        <InfoCard label="LEVEL" value={userData.level} />
+        <InfoCard label="REPUTATION" value={userData.reputation.toLocaleString()} />
       </div>
 
       {/* Rep Milestone */}
@@ -71,7 +67,7 @@ const Overview: React.FC<OverviewProps> = ({ userData, onRefresh }) => {
             : `You have achieved the ${nextMilestone.toLocaleString()} rep milestone!`}
         </p>
         <div style={{ height: '8px', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '4px', marginTop: '15px', overflow: 'hidden' }}>
-          <div style={{ height: '100%', width: `${Math.min(100, (basic.reputation / nextMilestone) * 100)}%`, backgroundColor: theme.gold }}></div>
+          <div style={{ height: '100%', width: `${Math.min(100, (userData.reputation / nextMilestone) * 100)}%`, backgroundColor: theme.gold }}></div>
         </div>
       </div>
 

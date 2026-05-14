@@ -20,6 +20,8 @@ async function cartelFetch<T>(endpoint: string, key: string, params: Record<stri
 
     if (!response.ok) {
       console.error(`API Error: ${response.statusText}`);
+      const errorData = await response.json().catch(() => ({}));
+      console.error('Error data:', errorData);
       return null;
     }
 
@@ -31,29 +33,29 @@ async function cartelFetch<T>(endpoint: string, key: string, params: Record<stri
   }
 }
 
-export const fetchUser = async (key: string, types: string[] = ['basic', 'status', 'battle_stats', 'cooldowns'], targetId?: number) => {
+export type FullUserData = UserBasic & UserStatus & BattleStats & UserCooldowns;
+
+export const fetchUser = async (key: string, types: string[] = ['basic', 'status', 'battlestats', 'cooldowns'], targetId?: number) => {
   const params: Record<string, string> = {
     type: types.join(','),
   };
   if (targetId) {
     params.id = targetId.toString();
   }
-  return cartelFetch<{
-    basic?: UserBasic;
-    status?: UserStatus;
-    battle_stats?: BattleStats;
-    cooldowns?: UserCooldowns;
-  }>('/user', key, params);
+  return cartelFetch<FullUserData>('/user', key, params);
 };
 
 export const fetchInventory = async (key: string) => {
-  return cartelFetch<InventoryItem[]>('/inventory', key, { type: 'basic' });
+  const data = await cartelFetch<{ inventory: InventoryItem[] }>('/inventory', key, { type: 'basic' });
+  return data ? data.inventory : null;
 };
 
 export const fetchChat = async (key: string, limit = 50) => {
-  return cartelFetch<ChatMessage[]>('/chat', key, { type: 'global', limit: limit.toString() });
+  const data = await cartelFetch<{ globalChat: ChatMessage[] }>('/chat', key, { type: 'global', limit: limit.toString() });
+  return data ? data.globalChat : null;
 };
 
 export const fetchAttacks = async (key: string) => {
-  return cartelFetch<AttackLog[]>('/user', key, { type: 'attacks' });
+  const data = await cartelFetch<{ attacks: AttackLog[] }>('/user', key, { type: 'attacks' });
+  return data ? data.attacks : null;
 };

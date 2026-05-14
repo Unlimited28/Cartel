@@ -1,6 +1,6 @@
 import type { UserBasic, UserStatus, BattleStats, UserCooldowns, InventoryItem, ChatMessage, AttackLog } from '../types/api';
 
-const BASE_URL = 'https://cartelempire.online/api';
+const BASE_URL = '/api/proxy?endpoint=';
 const DESC = 'CEDashboard';
 
 async function cartelFetch<T>(endpoint: string, key: string, params: Record<string, string> = {}): Promise<T | null> {
@@ -11,7 +11,7 @@ async function cartelFetch<T>(endpoint: string, key: string, params: Record<stri
   });
 
   try {
-    const response = await fetch(`${BASE_URL}${endpoint}?${queryParams.toString()}`);
+    const response = await fetch(`${BASE_URL}${endpoint}&${queryParams.toString()}`);
 
     if (response.status === 429) {
       console.error('Rate limited');

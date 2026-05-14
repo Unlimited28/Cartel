@@ -33,13 +33,20 @@ interface UserData {
 
 const App: React.FC = () => {
   const [apiKey, setApiKey] = useState<string>(localStorage.getItem('ce_api_key') || '');
+  const [tempKey, setTempKey] = useState<string>(apiKey);
   const [isConnecting, setIsConnecting] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
   const [premiumCode, setPremiumCode] = useState('');
+  const [error, setError] = useState('');
 
   const { isPremium, unlock } = usePremium(userData?.basic?.userId ?? null);
+
+  const showError = (msg: string) => {
+    setError(msg);
+    setTimeout(() => setError(''), 4000);
+  };
 
   const connect = useCallback(async (key: string) => {
     if (!key) return;
@@ -47,18 +54,20 @@ const App: React.FC = () => {
     const data = await fetchUser(key);
     if (data) {
       setUserData(data);
+      setApiKey(key);
       localStorage.setItem('ce_api_key', key);
     } else {
-      alert('Failed to connect. Please check your API key.');
+      showError('Failed to connect. Please check your API key.');
     }
     setIsConnecting(false);
   }, []);
 
   useEffect(() => {
-    if (apiKey) {
-      connect(apiKey);
+    const savedKey = localStorage.getItem('ce_api_key');
+    if (savedKey) {
+      connect(savedKey);
     }
-  }, [connect, apiKey]);
+  }, [connect]);
 
   const handleTabClick = (tab: Tab) => {
     if (tab !== 'overview' && !isPremium) {
@@ -75,7 +84,7 @@ const App: React.FC = () => {
       setIsUnlockModalOpen(false);
       setPremiumCode('');
     } else {
-      alert(result.error);
+      showError(result.error);
     }
   };
 
@@ -122,19 +131,21 @@ const App: React.FC = () => {
             <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
               <input
                 type="password"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
+                value={tempKey}
+                onChange={(e) => setTempKey(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && connect(tempKey)}
                 placeholder="USER_API_KEY"
                 style={{ flex: 1, padding: '10px', backgroundColor: '#000', border: `1px solid ${theme.border}`, color: theme.gold, outline: 'none', fontFamily: theme.font }}
               />
               <button
-                onClick={() => connect(apiKey)}
+                onClick={() => connect(tempKey)}
                 disabled={isConnecting}
                 style={{ padding: '10px 20px', backgroundColor: theme.accent, border: 'none', color: '#fff', cursor: 'pointer', fontFamily: theme.font, fontWeight: 'bold' }}
               >
                 {isConnecting ? 'CONNECTING...' : 'CONNECT'}
               </button>
             </div>
+            {error && <div style={{ color: '#f87171', fontSize: 12, marginTop: 8 }}>{error}</div>}
             <p style={{ fontSize: '0.7rem', color: theme.muted, marginTop: '20px' }}>
               Your API key is stored locally and never shared. Find it in your Cartel Empire settings.
             </p>

@@ -4,18 +4,18 @@ export interface UserBasic {
   status: string;
   level: number;
   reputation: number;
-  cartelId: number;
+  cartelId: number | null;
+  cartelName?: string | null;
 }
 
 export interface UserStatus {
-  energy: number;
+  status: string;
+  currentLife: number;
+  maxLife: number;
+  currentEnergy: number;
   maxEnergy: number;
-  health: number;
-  maxHealth: number;
-  money: number;
-  points: number;
-  inHospital: boolean;
-  inJail: boolean;
+  jailRelease: number;
+  hospitalRelease: number;
 }
 
 export interface BattleStats {
@@ -23,12 +23,13 @@ export interface BattleStats {
   defence: number;
   agility: number;
   accuracy: number;
+  intelligence: number;
 }
 
 export interface UserCooldowns {
-  drugCooldown: number;       // Unix timestamp
-  medicalCooldown: number;
-  jobCooldown: number;
+  drugCooldown: string | number;
+  medicalCooldown: string | number;
+  boosterCooldown: string | number;
 }
 
 export interface InventoryItem {
@@ -50,10 +51,14 @@ export interface ChatMessage {
 
 export interface AttackLog {
   id: number;
-  attackerId: number;
-  defenderId: number;
-  timestamp: string;
+  attackerId?: number;
+  defenderId?: number;
+  initiatorId?: number;
+  targetId?: number;
+  timestamp?: string;
+  created?: string;
   result: string;
+  outcome?: string;
 }
 
 export interface ApiResponse<T> {

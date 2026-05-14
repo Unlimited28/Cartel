@@ -22,6 +22,7 @@ const AttackIntel: React.FC<AttackIntelProps> = ({ myStats, apiKey }) => {
   const [targetStats, setTargetStats] = useState<BattleStats | null>(null);
   const [targetName, setTargetName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [history, setHistory] = useState<TargetRecord[]>(() => {
     const saved = localStorage.getItem('ce_intel_history');
     return saved ? JSON.parse(saved) : [];
@@ -39,6 +40,11 @@ const AttackIntel: React.FC<AttackIntelProps> = ({ myStats, apiKey }) => {
     if (pct >= 65) return { label: 'ATTACK', color: theme.highlight };
     if (pct >= 45) return { label: 'CAUTION', color: theme.gold };
     return { label: 'AVOID', color: theme.red };
+  };
+
+  const showError = (msg: string) => {
+    setError(msg);
+    setTimeout(() => setError(''), 4000);
   };
 
   const analyze = async (id: string) => {
@@ -62,7 +68,7 @@ const AttackIntel: React.FC<AttackIntelProps> = ({ myStats, apiKey }) => {
       setHistory(updatedHistory);
       localStorage.setItem('ce_intel_history', JSON.stringify(updatedHistory));
     } else {
-      alert('Target not found.');
+      showError('Target not found.');
     }
     setLoading(false);
   };
@@ -92,6 +98,7 @@ const AttackIntel: React.FC<AttackIntelProps> = ({ myStats, apiKey }) => {
             {loading ? 'ANALYZING...' : 'FETCH INTEL'}
           </button>
         </div>
+        {error && <div style={{ color: '#f87171', fontSize: 12, marginTop: 8 }}>{error}</div>}
       </div>
 
       {targetStats && myStats && (

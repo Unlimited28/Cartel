@@ -31,6 +31,12 @@ const PlayerSearch: React.FC<PlayerSearchProps> = ({ apiKey, myStats }) => {
   const [manualId, setManualId] = useState('');
   const [isScanning, setIsScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState<{current: number, total: number} | null>(null);
+  const [error, setError] = useState('');
+
+  const showError = (msg: string) => {
+    setError(msg);
+    setTimeout(() => setError(''), 4000);
+  };
 
   const saveDb = (newDb: PlayerRecord[]) => {
     const limited = newDb.sort((a, b) => b.lastSeen - a.lastSeen).slice(0, 500);
@@ -116,7 +122,7 @@ const PlayerSearch: React.FC<PlayerSearchProps> = ({ apiKey, myStats }) => {
       saveDb(newDb);
       setManualId('');
     } else {
-      alert('Player not found.');
+      showError('Player not found.');
     }
     setIsScanning(false);
   };
@@ -204,6 +210,7 @@ const PlayerSearch: React.FC<PlayerSearchProps> = ({ apiKey, myStats }) => {
              />
              <button onClick={addManual} disabled={isScanning} style={{ ...scanButtonStyle, border: 'none', borderLeft: `1px solid ${theme.border}` }}><Plus size={14} /> ADD</button>
           </div>
+          {error && <div style={{ color: '#f87171', fontSize: 10, alignSelf: 'center' }}>{error}</div>}
           <button onClick={scanChat} disabled={isScanning} style={scanButtonStyle}><Users size={14} /> SCAN CHAT</button>
           <button onClick={scanAttacks} disabled={isScanning} style={scanButtonStyle}><ShieldAlert size={14} /> SCAN ATTACKS</button>
         </div>
